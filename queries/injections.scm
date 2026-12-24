@@ -1,4 +1,15 @@
-; inherits: html
+; From tree-sitter-html (MIT, Copyright (c) 2014 Max Brunsfeld), spelled out because `; inherits:` is not resolved
+; by the tree-sitter CLI or the language pack.
+
+((script_element
+  (raw_text) @injection.content)
+ (#set! injection.language "javascript"))
+
+((style_element
+  (raw_text) @injection.content)
+ (#set! injection.language "css"))
+
+; Blade
 
 ((php_only) @injection.content
   (#set! injection.language "php_only"))
