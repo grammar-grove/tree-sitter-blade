@@ -56,18 +56,18 @@ typedef struct {
 
 // Directives handled by the grammar itself, so they are never treated as
 // custom directives. Names starting with `end` or `else` are excluded too.
-// main/tests/scanner_test.ts keeps this list in sync with the grammar.
+// Keep this list in sync with the grammar.
 static const char *const BUILTIN_DIRECTIVES[] = {
-    "after", "asset", "assets", "auth", "aware", "before", "break", "can", "canany", "cannot", "case",
+    "after", "append", "asset", "assets", "auth", "aware", "before", "break", "can", "canany", "cannot", "case",
     "checked", "class", "content", "continue", "csrf", "default", "disabled", "discord", "each", "empty",
     "env", "error", "excerpt", "extends", "extract", "feature", "field", "finished", "for", "foreach",
     "forelse", "fragment", "guest", "hasSection", "if", "import", "include", "includeFirst",
     "includeIf", "includeUnless", "includeWhen", "inertia", "inertiaHead", "inject", "isset", "js",
     "json", "livewire", "livewireScriptConfig", "livewireScripts", "livewireStyles", "method",
-    "microsoftTeams", "once", "options", "parent", "permalink", "persist", "php", "prepend",
+    "microsoftTeams", "once", "options", "overwrite", "parent", "permalink", "persist", "php", "prepend",
     "prependOnce", "production", "props", "push", "pushIf", "pushOnce", "readonly", "required",
     "routes", "script", "section", "sectionMissing", "selected", "servers", "set", "setup", "show",
-    "slack", "stack", "story", "style", "success", "svg", "switch", "task", "telegram", "teleport",
+    "slack", "stack", "stop", "story", "style", "success", "svg", "switch", "task", "telegram", "teleport",
     "thumbnail", "title", "unless", "use", "verbatim", "vite", "viteReactRefresh", "volt", "while",
     "wireUiScripts", "yield",
 };
@@ -758,6 +758,15 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
 
     while (iswspace(lexer->lookahead)) {
         skip(lexer);
+    }
+
+    // a void element ends at its start tag, so that a following directive or
+    // text is not nested in it
+    if (valid_symbols[IMPLICIT_END_TAG] && !valid_symbols[START_TAG_NAME] && lexer->lookahead != '<' &&
+        scanner->tags.size > 0 && tag_is_void(array_back(&scanner->tags))) {
+        pop_tag(scanner);
+        lexer->result_symbol = IMPLICIT_END_TAG;
+        return true;
     }
 
     switch (lexer->lookahead) {

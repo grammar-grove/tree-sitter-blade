@@ -31,6 +31,14 @@ mise run format
 Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
 pins commits by SHA.
 
+## Known limitations
+
+- An element opened in one branch of a directive and closed in another (`@if($a) <a> @endif ... @if($a) </a> @endif`)
+  is an error: only running the template pairs the tags.
+- A bare `<` in HTML text is an error, as in tree-sitter-html.
+- A `<?php` block without its closing `?>` is an error.
+- `<{{ $tag }}>` and `</{{ $tag }}>` are separate nodes, not an element with children: the name is known at run time.
+
 ## License
 
 [MIT](LICENSE), with the upstream authors' copyright retained.

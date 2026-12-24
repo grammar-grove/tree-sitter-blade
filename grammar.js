@@ -29,6 +29,9 @@ const CONDITIONAL_SPECS = [
 
 const nodes = new NodeMap(CONDITIONAL_SPECS);
 
+// An unquoted attribute name or value. It stops before `{{` and `{!!`, so an echo within it is parsed.
+const UNQUOTED = /([^<>"'/=\s{]|\{[^<>"'/=\s{!])+/;
+
 module.exports = grammar(html, {
   name: "blade",
 
@@ -49,6 +52,8 @@ module.exports = grammar(html, {
           $.script_element,
           $.style_element,
           $.erroneous_end_tag,
+          $.dynamic_start_tag,
+          $.dynamic_end_tag,
           // tree-sitter-blade
           $.keyword,
           $.php_statement,
@@ -117,11 +122,36 @@ module.exports = grammar(html, {
     _multi_line_raw: ($) =>
       seq(alias("@php", $.directive_start), optional(alias($.text, $.php_only)), alias("@endphp", $.directive_end)),
 
-    // tree-sitter-html override
-    attribute: ($) => choice($._blade_attribute, $._html_attribute, $.php_statement, $._conditional_attribute),
-    attribute_name: (_) => token(prec(-1, /[^<>"'/=\s]+/)),
+    // ~keep `<{{ $tag }}>` names its element at run time, so the two tags are not paired into an element.
+    dynamic_start_tag: ($) =>
+      seq(
+        "<",
+        alias($._escaped_tag_name, $.php_statement),
+        repeat($.attribute),
+        choice(">", alias($._dynamic_self_close, "/>")),
+      ),
+    // ~keep The scanner's `/>` closes the innermost element, which a dynamic tag never opened.
+    _dynamic_self_close: (_) => token(/\/[ \t\r\n]*>/),
+    dynamic_end_tag: ($) => seq("</", alias($._escaped_tag_name, $.php_statement), ">"),
+    _escaped_tag_name: ($) => choice($._escaped, $._unescaped),
 
-    attribute_value: (_) => token(prec(-1, /[^<>"'/=\s]+/)),
+    // tree-sitter-html override
+    attribute: ($) =>
+      choice(
+        $._blade_attribute,
+        $._html_attribute,
+        $.php_statement,
+        $._echo_valued_attribute,
+        $._inline_directive,
+        $._conditional_attribute,
+      ),
+
+    // ~keep The end of a name built by echoes, as in `x-float{{ $modifier }}="open"`.
+    _echo_valued_attribute: ($) => seq($.php_statement, "=", choice($.attribute_value, $.quoted_attribute_value)),
+    // ~keep `@field-picked.window` is an Alpine listener, not the `@field` directive.
+    attribute_name: (_) => choice(token(prec(-1, UNQUOTED)), /@[a-zA-Z0-9_]*[-.:][^<>"'/=\s({]*/),
+
+    attribute_value: (_) => token(prec(-1, UNQUOTED)),
     quoted_attribute_value: ($) =>
       choice(
         seq(
@@ -158,7 +188,7 @@ module.exports = grammar(html, {
 
     // utilised from tree-sitter-html
     _html_attribute: ($) =>
-      seq($.attribute_name, optional(seq("=", choice($.attribute_value, $.quoted_attribute_value)))),
+      seq($.attribute_name, optional(seq("=", choice($.attribute_value, $.quoted_attribute_value, $.php_statement)))),
 
     // ! Conditional Blade Attribute Directives
     _blade_attribute: ($) =>
@@ -255,7 +285,7 @@ module.exports = grammar(html, {
           alias($._section_name_parameter, $.parameter),
           ")",
           optional(repeat1(choice(...nodes.without($.doctype, $.section, $.once, $.envoy, $.fragment)))),
-          alias(/@(endsection|show)/, $.directive_end),
+          alias(/@(endsection|show|stop|overwrite|append)/, $.directive_end),
         ),
       ),
 
@@ -273,12 +303,25 @@ module.exports = grammar(html, {
         alias("@endverbatim", $.directive_end),
       ),
 
-    stack: ($) => choice($._push, $._pushOnce, $._pushIf, $._prepend, $._prependOnce),
+    stack: ($) => choice($._inline_push, $._push, $._pushOnce, $._pushIf, $._prepend, $._prependOnce),
+
+    // ~keep `@push('name', $content)` pushes a value and has no closing directive.
+    _inline_push: ($) =>
+      seq(
+        alias(choice("@push", "@prepend"), $.directive),
+        "(",
+        alias($._section_name_parameter, $.parameter),
+        ",",
+        repeat1($.parameter),
+        ")",
+      ),
 
     _push: ($) =>
       seq(
         alias("@push", $.directive_start),
-        $._directive_parameter,
+        "(",
+        alias($._section_name_parameter, $.parameter),
+        ")",
         optional(
           repeat1(
             choice(
@@ -356,7 +399,9 @@ module.exports = grammar(html, {
     _prepend: ($) =>
       seq(
         alias("@prepend", $.directive_start),
-        $._directive_parameter,
+        "(",
+        alias($._section_name_parameter, $.parameter),
+        ")",
         optional(
           repeat1(
             choice(
@@ -621,20 +666,39 @@ module.exports = grammar(html, {
       // custom directive conflict resolution
       choice(
         $._escaped_directive,
+        token(prec(-1, /[a-zA-Z0-9_]@/)),
         token(prec(-1, /@[a-zA-Z\d]*[^\(-]/)),
         // orphan tags
         token(prec(-2, /[{}!@()?,-]/)),
         token(
           prec(
             -1,
-            /[^\s(){!}@-]([^<>(){!}@,?]*[^<>{!}()@?,-])?/, // general text
+            /[^\s(){!}@-](([^<>(){!}@,?]|[a-zA-Z0-9_]@)*([^<>{!}()@?,-]|[a-zA-Z0-9_]@))?/, // general text
           ),
         ),
       ),
 
     _singly_quoted_attribute_text: ($) =>
-      prec.right(repeat1(choice($._escaped_directive, token(prec(-2, /[{}]/)), token(prec(-1, /[^'{}]/))))),
+      prec.right(
+        repeat1(
+          choice(
+            $._escaped_directive,
+            token(prec(-2, /[{}]/)),
+            token(prec(-1, /[a-zA-Z0-9_]@/)),
+            token(prec(-1, /[^'{}]/)),
+          ),
+        ),
+      ),
     _doubly_quoted_attribute_text: ($) =>
-      prec.right(repeat1(choice($._escaped_directive, token(prec(-2, /[{}]/)), token(prec(-1, /[^"{}]/))))),
+      prec.right(
+        repeat1(
+          choice(
+            $._escaped_directive,
+            token(prec(-2, /[{}]/)),
+            token(prec(-1, /[a-zA-Z0-9_]@/)),
+            token(prec(-1, /[^"{}]/)),
+          ),
+        ),
+      ),
   },
 });

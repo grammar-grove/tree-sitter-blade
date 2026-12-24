@@ -1,0 +1,212 @@
+
+=============================================
+Sections closed by stop, append and overwrite
+=============================================
+
+@section('a')
+<p>one</p>
+@stop
+@section('b')
+<p>two</p>
+@append
+@section('c')
+three
+@overwrite
+
+---
+
+(document
+  (section
+    (directive_start)
+    (parameter
+      (string_content))
+    (element
+      (start_tag
+        (tag_name))
+      (text)
+      (end_tag
+        (tag_name)))
+    (directive_end))
+  (section
+    (directive_start)
+    (parameter
+      (string_content))
+    (element
+      (start_tag
+        (tag_name))
+      (text)
+      (end_tag
+        (tag_name)))
+    (directive_end))
+  (section
+    (directive_start)
+    (parameter
+      (string_content))
+    (text)
+    (directive_end)))
+
+=======================
+Inline push and prepend
+=======================
+
+@push('classes', e($name))
+@prepend('classes', 'x')
+
+---
+
+(document
+  (stack
+    (directive)
+    (parameter
+      (string_content))
+    (parameter)
+    (parameter
+      (parameter)))
+  (stack
+    (directive)
+    (parameter
+      (string_content))
+    (parameter)))
+
+====================================
+Void elements end at their start tag
+====================================
+
+@if ($a)
+<br>
+@endif
+@foreach ($b as $c)
+<input name="d"> text
+@endforeach
+
+---
+
+(document
+  (conditional
+    (directive_start)
+    (parameter)
+    (element
+      (start_tag
+        (tag_name)))
+    (directive_end))
+  (loop
+    (directive_start)
+    (parameter)
+    (element
+      (start_tag
+        (tag_name)
+        (attribute
+          (attribute_name)
+          (quoted_attribute_value
+            (attribute_value)))))
+    (text)
+    (directive_end)))
+
+=================
+Dynamic tag names
+=================
+
+<{{ $tag }} class="a">body</{{ $tag }}>
+<{!! $tag !!} />
+
+---
+
+(document
+  (dynamic_start_tag
+    (php_statement
+      (php_only))
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value))))
+  (text)
+  (dynamic_end_tag
+    (php_statement
+      (php_only)))
+  (dynamic_start_tag
+    (php_statement
+      (php_only))))
+
+================================
+Directives in attribute position
+================================
+
+<p @yield('attributes') @include('x')>y</p>
+
+---
+
+(document
+  (element
+    (start_tag
+      (tag_name)
+      (attribute
+        (directive)
+        (parameter
+          (string_content)))
+      (attribute
+        (directive)
+        (parameter
+          (string_content))))
+    (text)
+    (end_tag
+      (tag_name))))
+
+===================================
+Echoes in and after attribute names
+===================================
+
+<div x-float{{ $a }}{{ $b }}="c" x.{{ $d }}="e" class={{ $f }}></div>
+
+---
+
+(document
+  (element
+    (start_tag
+      (tag_name)
+      (attribute
+        (attribute_name))
+      (attribute
+        (php_statement
+          (php_only)))
+      (attribute
+        (php_statement
+          (php_only))
+        (quoted_attribute_value
+          (attribute_value)))
+      (attribute
+        (attribute_name))
+      (attribute
+        (php_statement
+          (php_only))
+        (quoted_attribute_value
+          (attribute_value)))
+      (attribute
+        (attribute_name)
+        (php_statement
+          (php_only))))
+    (end_tag
+      (tag_name))))
+
+===============================
+An at sign after a word is text
+===============================
+
+<a data-ref="menu@include-input" @field-picked.window="go">user@if.example</a>
+
+---
+
+(document
+  (element
+    (start_tag
+      (tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value)))
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value))))
+    (text)
+    (end_tag
+      (tag_name))))

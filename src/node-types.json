@@ -97,6 +97,14 @@
           "named": true
         },
         {
+          "type": "dynamic_end_tag",
+          "named": true
+        },
+        {
+          "type": "dynamic_start_tag",
+          "named": true
+        },
+        {
           "type": "element",
           "named": true
         },
@@ -221,6 +229,14 @@
           "named": true
         },
         {
+          "type": "dynamic_end_tag",
+          "named": true
+        },
+        {
+          "type": "dynamic_start_tag",
+          "named": true
+        },
+        {
           "type": "element",
           "named": true
         },
@@ -296,6 +312,40 @@
     }
   },
   {
+    "type": "dynamic_end_tag",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "php_statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "dynamic_start_tag",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "attribute",
+          "named": true
+        },
+        {
+          "type": "php_statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "element",
     "named": true,
     "fields": {},
@@ -317,6 +367,14 @@
         },
         {
           "type": "doctype",
+          "named": true
+        },
+        {
+          "type": "dynamic_end_tag",
+          "named": true
+        },
+        {
+          "type": "dynamic_start_tag",
           "named": true
         },
         {
@@ -504,6 +562,14 @@
           "named": true
         },
         {
+          "type": "dynamic_end_tag",
+          "named": true
+        },
+        {
+          "type": "dynamic_start_tag",
+          "named": true
+        },
+        {
           "type": "element",
           "named": true
         },
@@ -598,6 +664,14 @@
           "named": true
         },
         {
+          "type": "dynamic_end_tag",
+          "named": true
+        },
+        {
+          "type": "dynamic_start_tag",
+          "named": true
+        },
+        {
           "type": "element",
           "named": true
         },
@@ -677,6 +751,14 @@
           "named": true
         },
         {
+          "type": "dynamic_end_tag",
+          "named": true
+        },
+        {
+          "type": "dynamic_start_tag",
+          "named": true
+        },
+        {
           "type": "element",
           "named": true
         },
@@ -749,6 +831,14 @@
         },
         {
           "type": "directive_start",
+          "named": true
+        },
+        {
+          "type": "dynamic_end_tag",
+          "named": true
+        },
+        {
+          "type": "dynamic_start_tag",
           "named": true
         },
         {
@@ -968,6 +1058,14 @@
           "named": true
         },
         {
+          "type": "dynamic_end_tag",
+          "named": true
+        },
+        {
+          "type": "dynamic_start_tag",
+          "named": true
+        },
+        {
           "type": "element",
           "named": true
         },
@@ -1067,6 +1165,14 @@
         },
         {
           "type": "directive_start",
+          "named": true
+        },
+        {
+          "type": "dynamic_end_tag",
+          "named": true
+        },
+        {
+          "type": "dynamic_start_tag",
           "named": true
         },
         {
@@ -1183,6 +1289,14 @@
           "named": true
         },
         {
+          "type": "dynamic_end_tag",
+          "named": true
+        },
+        {
+          "type": "dynamic_start_tag",
+          "named": true
+        },
+        {
           "type": "element",
           "named": true
         },
@@ -1260,6 +1374,14 @@
         },
         {
           "type": "directive_start",
+          "named": true
+        },
+        {
+          "type": "dynamic_end_tag",
+          "named": true
+        },
+        {
+          "type": "dynamic_start_tag",
           "named": true
         },
         {
