@@ -1,95 +1,39 @@
-# Tree-Sitter-Blade 🌳
+# tree-sitter-blade
 
----
+[![CI](https://github.com/grammar-grove/tree-sitter-blade/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-blade/actions/workflows/ci.yml)
 
-### ⚠️v0.12.0 Upgrade Guide ✨
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Laravel Blade, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-- The grammar has been pretty much rewritten from the ground up.
-  _tree-sitter-blade_ now inherits `html` and takes control of the `html` tree
-  structure as well
-- The grammar is way more semantic, leaner and much faster, like lightening fast
-  (10x) thanks to the drastically improved performance
-- Please read the `v0.12.0`
-  [Release Note for the Upgrade Guide](https://github.com/EmranMR/tree-sitter-blade/releases/tag/v0.12.0),
-  if you have any questions, feel free to start a discussion or raise an issue
+## Origin
 
-## Introduction (feel free to skip)
+Forked from [EmranMR/tree-sitter-blade](https://github.com/EmranMR/tree-sitter-blade) and detached from its fork network. Upstream changes are
+merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-This project aims to write the tree-sitter grammar for
-[Laravel Blade](https://laravel.com/docs/10.x/blade#main-content).
+## Use
 
-This grammar can be used in any editor or service that support
-[Tree-Sitter](https://github.com/tree-sitter/tree-sitter). Such as, but not
-limited to:
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
-- **_Neovim_**
-- **_Zed_**
-- **_Nova_**
+## Develop
 
-<img src="https://raw.githubusercontent.com/EmranMR/Laravel-Nova-Extension/main/Images/screenshot.png" width="60%" style="border-radius: 2%" alt="php injection" title="php injection" />
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
 
-## Common Editors Set Up 💻
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
+```
 
-### <img src="https://github.com/EmranMR/Laravel-Nova-Extension/blob/main/Laravel.novaextension/extension.png?raw=true" width="30px" style="position: relative; right:5px; top:10px" alt="alt text" title="Nova" /> Nova
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
 
-Simply install the
-[Laravel Suite Extension](https://extensions.panic.com/extensions/emran-mr/emran-mr.laravel/)
-from the Extension Library. That includes:
+## License
 
-1. Language Injections
-2. Autocompletion
-3. Folding
-4. Syntax Highlighting
-5. Auto Indentation
-
-### <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Neovim-mark.svg/500px-Neovim-mark.svg.png" width="25px" style="position: relative; right:5px; top:10px " alt="alt text" title="Neovim" />eoVim
-
-Simply use the [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) plugin and install the `blade` grammar.
-
-### <img src="https://upload.wikimedia.org/wikipedia/commons/1/16/Zed_Editor_Logo.png" width="30px" style="position: relative; right:5px; top:10px" alt="alt text" title="Zed" /> Zed
-
-Simply
-[download the extension](https://github.com/bajrangCoder/zed-laravel-blade) from
-zed Extension marketplace
-
-## Queries
-
-> [!NOTE]
-> Your editor or service might use a different **_capture group_** name or
-> **_predicates_** than the queries in the `queries/` folder. Consequently, you
-> will need to find out how to approach queries or where they are stored and
-> used in your editor's documentation. For example **_Nova_** does not use
-> anything in this folder and uses its own `Queries` folder instead.
-
-Here's an example of all the various languages that are injected:
-
-<img src="https://github.com/EmranMR/Laravel-Nova-Extension/blob/main/Images/Envoy%20Injection.png?raw=true" width="60%" style="border-radius: 2%" alt="php injection" title="php injection" />
-
-And here's an example of folding in action:
-
-<img src="https://raw.githubusercontent.com/EmranMR/Laravel-Nova-Extension/main/Images/folding.gif" width="60%" style="border-radius: 2%" alt="php injection" title="php injection" />
-
-## Issues
-
-If something does not look right please raise an
-[issue](https://github.com/EmranMR/tree-sitter-blade/issues) with a detailed
-examples of what you are trying to achieve. Add any of the following if
-necessary:
-
-- Code Excerpts (allows me to test)
-- Photo of the issue
-- Parse Tree (if inspectable by your editor)
-
-If you need help with anything else or would like to share tips and tricks for
-your fellow devs, feel free to use the
-[discussion tab](https://github.com/EmranMR/tree-sitter-blade/discussions) and
-create a discussion!
-
-## 👥 Contributing
-
-See the [contribution](/CONTRIBUTING.md) guidelines for more details, as well as
-in depth info about the `grammar` itself.
-
-## Anyone said coffee? ☕
-
-<a href="https://www.buymeacoffee.com/bw8dwqpbd2w" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="41" width="174"></a>
+[MIT](LICENSE), with the upstream authors' copyright retained.
+`grammar/html.js` and the HTML part of the scanner come from
+[tree-sitter-html](https://github.com/tree-sitter/tree-sitter-html), and the PHP tag rules from
+[tree-sitter-php](https://github.com/tree-sitter/tree-sitter-php), both MIT.

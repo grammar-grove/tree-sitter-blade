@@ -41,7 +41,8 @@ inline custom directive inside a conditional
         (start_tag
           (tag_name))
         (directive)
-        (parameter)
+        (parameter
+          (string_content))
         (end_tag
           (tag_name)))
       (directive_end))
@@ -64,7 +65,8 @@ inline custom directive in an attribute
         (attribute_name)
         (quoted_attribute_value
           (directive)
-          (parameter)))
+          (parameter
+            (string_content))))
       (attribute
         (attribute_name)
         (quoted_attribute_value
@@ -96,15 +98,19 @@ inline custom directive inside blocks
     (directive_end))
   (stack
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive_end))
   (section
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
     (parameter)
     (directive_end)))
@@ -150,7 +156,8 @@ inline custom directive inside a custom if
 (document
   (conditional
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
     (parameter)
     (directive_end)))
@@ -204,7 +211,8 @@ custom if with a blank before the parameter
 (document
   (conditional
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (text)
     (directive_end)))
 
@@ -223,7 +231,8 @@ custom if is only closed by its own end
 (document
   (conditional
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (conditional
       (directive_start)
       (parameter)
@@ -244,7 +253,8 @@ custom if is not closed by a longer end name
 (document
   (conditional
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (text)
     (directive_end)))
 
@@ -259,7 +269,8 @@ custom if is not closed by an escaped end
 
 (document
   (directive)
-  (parameter)
+  (parameter
+    (string_content))
   (text))
 
 ================================================================================
@@ -277,10 +288,12 @@ nested custom ifs with different names
 (document
   (conditional
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (conditional
       (directive_start)
-      (parameter)
+      (parameter
+        (string_content))
       (text)
       (directive_end))
     (directive_end)))
@@ -298,10 +311,12 @@ unbalanced custom if is an inline custom directive
 
 (document
   (directive)
-  (parameter)
+  (parameter
+    (string_content))
   (conditional
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (text)
     (directive_end)))
 
@@ -346,7 +361,8 @@ inline custom directive is not closed by an end in its parameter
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 inline custom directive is not closed by an end in a directive parameter
@@ -361,7 +377,8 @@ inline custom directive is not closed by an end in a directive parameter
   (directive)
   (parameter)
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 inline custom directive is not closed by an end in php

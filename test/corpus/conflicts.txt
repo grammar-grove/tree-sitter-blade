@@ -27,7 +27,8 @@ test@test.com
   (text)
   (conditional
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (text)
     (directive_end)))
 

@@ -50,7 +50,8 @@ Named Entities
 (document
   (conditional
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (entity)
     (entity)
     (entity)

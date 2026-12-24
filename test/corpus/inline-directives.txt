@@ -8,7 +8,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @yield
@@ -20,7 +21,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @include
@@ -32,7 +34,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @includeIf
@@ -44,7 +47,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @includeWhen
@@ -56,7 +60,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @includeUnless
@@ -68,7 +73,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @includeFirst
@@ -80,7 +86,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @props
@@ -92,7 +99,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @aware
@@ -115,7 +123,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @inject
@@ -127,7 +136,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @each
@@ -139,7 +149,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @vite
@@ -151,7 +162,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @inlineSection
@@ -168,11 +180,13 @@
 (document
   (section
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (parameter))
   (section
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (element
       (start_tag
         (tag_name))
@@ -197,19 +211,22 @@
 (document
   (section
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (parameter)
     (parameter
       (parameter)))
   (section
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (parameter)
     (parameter
       (parameter)))
   (section
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (parameter)
     (parameter
       (parameter)
@@ -218,7 +235,8 @@
       (parameter)))
   (section
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (element
       (start_tag
         (tag_name))
@@ -247,13 +265,15 @@
           (attribute_value))))
     (section
       (directive)
-      (parameter)
+      (parameter
+        (string_content))
       (parameter)
       (parameter
         (parameter)))
     (section
       (directive)
-      (parameter)
+      (parameter
+        (string_content))
       (parameter)
       (parameter
         (parameter)))
@@ -270,7 +290,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @use alias
@@ -282,7 +303,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @js
@@ -315,7 +337,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @svg
@@ -326,7 +349,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @wireUiScripts

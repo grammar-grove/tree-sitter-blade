@@ -18,7 +18,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @task
@@ -39,7 +40,8 @@
 (document
   (envoy
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (text)
     (directive_start)
     (parameter)
@@ -76,17 +78,20 @@
   (parameter)
   (envoy
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (text)
     (directive_end))
   (envoy
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (text)
     (directive_end))
   (envoy
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (text)
     (directive_end)))
 
@@ -122,11 +127,14 @@
   (envoy
     (directive_start)
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive_end)))
 
 ================================================================================
@@ -145,11 +153,14 @@
   (envoy
     (directive_start)
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive_end)))
 
 ================================================================================
@@ -168,11 +179,14 @@
   (envoy
     (directive_start)
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive_end)))
 
 ================================================================================
@@ -191,11 +205,14 @@
   (envoy
     (directive_start)
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive_end)))
 
 ================================================================================
@@ -214,11 +231,14 @@
   (envoy
     (directive_start)
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive_end)))
 
 ================================================================================
@@ -235,7 +255,8 @@
   (envoy
     (directive_start)
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive_end)))
 
 ================================================================================
@@ -252,7 +273,8 @@
   (envoy
     (directive_start)
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive_end)))
 
 ================================================================================
@@ -269,7 +291,8 @@
   (envoy
     (directive_start)
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive_end)))
 
 ================================================================================
@@ -286,5 +309,6 @@
   (envoy
     (directive_start)
     (directive)
-    (parameter)
+    (parameter
+      (string_content))
     (directive_end)))

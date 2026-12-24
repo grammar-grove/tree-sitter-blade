@@ -1,0 +1,61 @@
+================================================================================
+Bare names of quoted first parameters
+================================================================================
+
+@section('title', __('Home'))
+@section("content")
+@yield('side)bar')
+@endsection
+@include('partials.' . $name, ['a' => 1])
+@include($view)
+@include('')
+
+--------------------------------------------------------------------------------
+
+(document
+  (section
+    (directive)
+    (parameter
+      (string_content))
+    (parameter)
+    (parameter
+      (parameter)))
+  (section
+    (directive_start)
+    (parameter
+      (string_content))
+    (directive)
+    (parameter
+      (string_content))
+    (directive_end))
+  (directive)
+  (parameter
+    (string_content))
+  (directive)
+  (parameter)
+  (directive)
+  (parameter))
+
+================================================================================
+Comments containing dashes and braces
+================================================================================
+
+{{-- a - b -- c } d --}}
+{{-- a -} b --}}
+{{----}}
+{{-- one ---}}
+<p>after</p>
+
+--------------------------------------------------------------------------------
+
+(document
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (element
+    (start_tag
+      (tag_name))
+    (text)
+    (end_tag
+      (tag_name))))

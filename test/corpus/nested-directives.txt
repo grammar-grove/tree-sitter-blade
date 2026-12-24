@@ -12,7 +12,8 @@
 (document
   (fragment
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (text)
     (directive_end)))
 
@@ -35,12 +36,14 @@
 (document
   (section
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (text)
     (directive_end))
   (section
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (keyword
       (directive))
     (text)

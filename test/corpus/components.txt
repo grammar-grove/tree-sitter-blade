@@ -219,7 +219,7 @@ PHP syntax inside attribute values
           (attribute_value))))
     (text)
     (end_tag
-     (tag_name))))
+      (tag_name))))
 
 ================================================================================
 Scoped Slots

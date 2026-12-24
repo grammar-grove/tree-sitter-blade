@@ -829,6 +829,10 @@
         {
           "type": "parameter",
           "named": true
+        },
+        {
+          "type": "string_content",
+          "named": true
         }
       ]
     }
@@ -1412,6 +1416,10 @@
   },
   {
     "type": "raw_text",
+    "named": true
+  },
+  {
+    "type": "string_content",
     "named": true
   },
   {

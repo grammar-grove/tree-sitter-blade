@@ -44,7 +44,8 @@
 
 (document
   (directive)
-  (parameter))
+  (parameter
+    (string_content)))
 
 ================================================================================
 @persist
@@ -59,7 +60,8 @@
 (document
   (livewire
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (element
       (start_tag
         (tag_name))
@@ -81,7 +83,8 @@
 (document
   (livewire
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (element
       (start_tag
         (tag_name))
@@ -103,7 +106,8 @@
 (document
   (livewire
     (directive_start)
-    (parameter)
+    (parameter
+      (string_content))
     (element
       (start_tag
         (tag_name))
