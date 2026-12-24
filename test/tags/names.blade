@@ -6,13 +6,13 @@
 @section("content")
 {{--      ^ definition.section --}}
   <div>@yield('sidebar', 'none')</div>
-{{--           ^ reference.section --}}
+{{--           ^ reference.module --}}
 @endsection
 
 @component('alert', ['type' => 'error'])
-{{--        ^ reference.component --}}
+{{--        ^ reference.module --}}
   <b>oops</b>
 @endcomponent
 
 @component('footer')
-{{--        ^ reference.component --}}
+{{--        ^ reference.module --}}
