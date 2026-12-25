@@ -44,6 +44,7 @@ module.exports = grammar(html, {
     $._custom_directive_start,
     $._custom_directive_end,
     $._unterminated_comment,
+    $._php_code,
   ],
 
   extras: ($, original) => [...original, $._open_html_comment],
@@ -120,9 +121,6 @@ module.exports = grammar(html, {
     // From tree-sitter-php
     // PHP lets a file end inside the block, without `?>`.
     _php: ($) => seq($.php_tag, optional(alias($._php_code, $.php_only)), optional($.php_end_tag)),
-    // Everything up to `?>` or the end of the file.
-    _php_code: (_) => token(prec(1, /([^\s?]|\?+[^?>])(\s*([^\s?]|\?+[^?>]))*/)),
-
     php_tag: (_) => /<\?([pP][hH][pP]|=)?/,
     php_end_tag: (_) => "?>",
     // --------------------
@@ -674,10 +672,9 @@ module.exports = grammar(html, {
     // !parenthesis balancing - for functions/casts
     parameter: ($) => choice($._code, $._nested_parenthases),
     // PHP between parentheses. A string is taken whole, so a parenthesis in it is not one. The second token wins,
-    // by being longer, only where a quote is not closed on its line, as in a PHP comment.
-    _code: (_) => choice(token(repeat1(choice(/[^()'"]/, /'([^'\\\n]|\\.)*'/, /"([^"\\\n]|\\.)*"/))), /[^()]+/),
-    _code_without_comma: (_) =>
-      choice(token(repeat1(choice(/[^,()'"]/, /'([^'\\\n]|\\.)*'/, /"([^"\\\n]|\\.)*"/))), /[^,()]+/),
+    // by being longer, only where a quote is not closed on its line.
+    _code: (_) => choice(code(""), /[^()]+/),
+    _code_without_comma: (_) => choice(code(","), /[^,()]+/),
     _nested_parenthases: ($) => seq("(", repeat($.parameter), ")"),
 
     text: ($) => prec.right(repeat1($._text)),
@@ -730,3 +727,22 @@ module.exports = grammar(html, {
       ),
   },
 });
+
+/**
+ * A run of PHP up to a parenthesis or one of the `stop` characters. Strings are taken whole and the quotes of a
+ * comment open none, while a parenthesis in a comment still counts.
+ *
+ * @param {string} stop
+ */
+function code(stop) {
+  const strings = [/'([^'\\\n]|\\.)*'/, /"([^"\\\n]|\\.)*"/];
+  const part = choice(
+    new RustRegex(`[^()'"/${stop}]`),
+    ...strings,
+    new RustRegex(`/[^*/()'"${stop}]`),
+    ...strings.map((string) => seq("/", string)),
+    new RustRegex(`//[^\\n()${stop}]*`),
+    new RustRegex(`/\\*([^*()${stop}]|\\*+[^*/()${stop}])*\\*+/`),
+  );
+  return token(choice(seq(repeat1(part), optional("/")), "/"));
+}

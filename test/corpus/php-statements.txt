@@ -67,3 +67,32 @@ if ($a < 1) {
   (php_statement
     (php_tag)
     (php_only)))
+
+================================================================================
+A space before the closing php tag
+================================================================================
+
+<p><?= $title ?></p>
+<?php $count++ ?>
+<?php // why??>
+
+--------------------------------------------------------------------------------
+
+(document
+  (element
+    (start_tag
+      (tag_name))
+    (php_statement
+      (php_tag)
+      (php_only)
+      (php_end_tag))
+    (end_tag
+      (tag_name)))
+  (php_statement
+    (php_tag)
+    (php_only)
+    (php_end_tag))
+  (php_statement
+    (php_tag)
+    (php_only)
+    (php_end_tag)))

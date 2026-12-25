@@ -23,6 +23,7 @@ enum TokenType {
     CUSTOM_DIRECTIVE_START,
     CUSTOM_DIRECTIVE_END,
     UNTERMINATED_COMMENT,
+    PHP_CODE,
 };
 
 // A directive name stored as a hash, so every entry serializes to the same
@@ -257,6 +258,27 @@ static bool scan_comment(TSLexer *lexer, const bool *valid_symbols) {
         return true;
     }
     return false;
+}
+
+// Everything up to `?>` or the end of the file, less the whitespace before it.
+// An internal token cannot do this: text that runs past the `?>` is longer.
+static bool scan_php_code(TSLexer *lexer) {
+    bool has_code = false;
+    while (!lexer->eof(lexer)) {
+        if (iswspace(lexer->lookahead)) {
+            advance(lexer);
+            continue;
+        }
+        bool question = lexer->lookahead == '?';
+        advance(lexer);
+        if (question && lexer->lookahead == '>') {
+            break;
+        }
+        lexer->mark_end(lexer);
+        has_code = true;
+    }
+    lexer->result_symbol = PHP_CODE;
+    return has_code;
 }
 
 static bool scan_raw_text(Scanner *scanner, TSLexer *lexer) {
@@ -764,6 +786,17 @@ static bool scan_custom_directive(Scanner *scanner, TSLexer *lexer, const bool *
 }
 
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    // Both are valid only in error recovery, where PHP code must not be taken
+    if (valid_symbols[PHP_CODE] && !(valid_symbols[START_TAG_NAME] && valid_symbols[RAW_TEXT])) {
+        while (iswspace(lexer->lookahead)) {
+            skip(lexer);
+        }
+        // `?>` and the end of the file are left to the rest of the scanner
+        if (!lexer->eof(lexer) && lexer->lookahead != '?') {
+            return scan_php_code(lexer);
+        }
+    }
+
     if (valid_symbols[RAW_TEXT] && !valid_symbols[START_TAG_NAME] && !valid_symbols[END_TAG_NAME]) {
         return scan_raw_text(scanner, lexer);
     }

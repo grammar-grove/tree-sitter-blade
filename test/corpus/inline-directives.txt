@@ -396,3 +396,29 @@ Vite without arguments
       (tag_name))
     (end_tag
       (tag_name))))
+
+================================================================================
+A quote inside a comment of a parameter
+================================================================================
+
+@include('a' /* it's */, ['b' => f('x')])
+@if($a /* it's */ && f(g('y'))) z @endif
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive)
+  (parameter
+    (string_content))
+  (parameter
+    (parameter))
+  (parameter)
+  (conditional
+    (directive_start)
+    (parameter)
+    (parameter
+      (parameter)
+      (parameter
+        (parameter)))
+    (text)
+    (directive_end)))
