@@ -475,7 +475,10 @@ module.exports = grammar(html, {
 
     // used in the conditional body rules
     conditional_keyword: ($) =>
-      choice(alias("@else", $.directive), seq(alias(/@(elseif|else[a-zA-Z]+)/, $.directive), $._directive_parameter)),
+      choice(
+        alias("@else", $.directive),
+        seq(alias(/@(elseif|else[a-zA-Z]+)/, $.directive), optional($._directive_parameter)),
+      ),
     // !Custom if Statements
     // Registered via Blade::if(), e.g. @disk('local') ... @enddisk
     // The external scanner only emits the start token (@disk or @unlessdisk)
@@ -692,7 +695,7 @@ module.exports = grammar(html, {
         // A `<` that cannot open a tag, as in `a < b` and `a <= b`.
         token(prec(1, /<<?[^a-zA-Z\/!?{}@<>"']/)),
         token(prec(-1, /[a-zA-Z0-9_]@/)),
-        token(prec(-1, /@[a-zA-Z\d]*[^\(-]/)),
+        token(prec(-1, /@(<[^a-zA-Z\/]|[a-zA-Z\d]*[^\(<-])/)),
         // orphan tags
         token(prec(-2, /[{}!@()?,-]/)),
         token(

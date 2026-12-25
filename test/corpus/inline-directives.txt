@@ -422,3 +422,57 @@ A quote inside a comment of a parameter
         (parameter)))
     (text)
     (directive_end)))
+
+==================
+Directive word before an end tag
+==================
+
+<p>@default</p>
+<p>@stop</p>
+
+---
+
+(document
+  (element
+    (start_tag
+      (tag_name))
+    (text)
+    (end_tag
+      (tag_name)))
+  (element
+    (start_tag
+      (tag_name))
+    (text)
+    (end_tag
+      (tag_name))))
+
+==================
+elseauth without a guard
+==================
+
+@auth
+  <b>a</b>
+@elseauth
+  <b>b</b>
+@endauth
+
+---
+
+(document
+  (conditional
+    (directive_start)
+    (element
+      (start_tag
+        (tag_name))
+      (text)
+      (end_tag
+        (tag_name)))
+    (conditional_keyword
+      (directive))
+    (element
+      (start_tag
+        (tag_name))
+      (text)
+      (end_tag
+        (tag_name)))
+    (directive_end)))

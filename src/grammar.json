@@ -3765,8 +3765,16 @@
               "value": "directive"
             },
             {
-              "type": "SYMBOL",
-              "name": "_directive_parameter"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_directive_parameter"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
             }
           ]
         }
@@ -5835,7 +5843,7 @@
             "value": -1,
             "content": {
               "type": "PATTERN",
-              "value": "@[a-zA-Z\\d]*[^\\(-]"
+              "value": "@(<[^a-zA-Z\\/]|[a-zA-Z\\d]*[^\\(<-])"
             }
           }
         },
