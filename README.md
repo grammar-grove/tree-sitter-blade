@@ -35,9 +35,12 @@ pins commits by SHA.
 
 - An element opened in one branch of a directive and closed in another (`@if($a) <a> @endif ... @if($a) </a> @endif`)
   is an error: only running the template pairs the tags.
-- A bare `<` in HTML text is an error, as in tree-sitter-html.
-- A `<?php` block without its closing `?>` is an error.
+- An element left without its end tag inside a directive block (`@if($a) <p> @endif`, `<li>` in a loop) is an error:
+  the scanner does not see where a block starts, so it cannot tell that element from one that encloses the block.
+- A `<` directly before a letter, `{`, `@` or a quote in HTML text is read as a tag, as in tree-sitter-html.
 - `<{{ $tag }}>` and `</{{ $tag }}>` are separate nodes, not an element with children: the name is known at run time.
+- Telling a custom `Blade::if()` directive from an inline one takes a look ahead for its `@end…`, so a file with
+  thousands of custom directives parses in quadratic time.
 
 ## License
 

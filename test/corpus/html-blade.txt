@@ -2977,3 +2977,66 @@ Laravel 12 Welcome.blade.php
         (tag_name)))
     (end_tag
       (tag_name))))
+
+================================================================================
+A less-than sign that cannot open a tag
+================================================================================
+
+<p>a < b <= c</p>
+<div x-init="@if($a) if (s <= 1) go(); @endif"></div>
+
+--------------------------------------------------------------------------------
+
+(document
+  (element
+    (start_tag
+      (tag_name))
+    (text)
+    (end_tag
+      (tag_name)))
+  (element
+    (start_tag
+      (tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (conditional
+            (directive_start)
+            (parameter)
+            (text)
+            (directive_end)))))
+    (end_tag
+      (tag_name))))
+
+================================================================================
+An attribute with an empty value
+================================================================================
+
+<div class=></div>
+
+--------------------------------------------------------------------------------
+
+(document
+  (element
+    (start_tag
+      (tag_name)
+      (attribute
+        (attribute_name)))
+    (end_tag
+      (tag_name))))
+
+================================================================================
+A less-than sign at the end of script text
+================================================================================
+
+<script>a<</script>
+
+--------------------------------------------------------------------------------
+
+(document
+  (script_element
+    (start_tag
+      (tag_name))
+    (raw_text)
+    (end_tag
+      (tag_name))))

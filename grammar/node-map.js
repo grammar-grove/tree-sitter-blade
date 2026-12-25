@@ -3,9 +3,9 @@
 /**
  * A paired conditional directive, e.g. `@auth` and `@endauth`. `param` says
  * whether the opening directive takes a parameter: "required", "optional" or
- * "none". Pairs are strict, so a missing `@end…` is an error.
+ * "none". Pairs are strict, so a missing `@end…` is an error. `ifEnd` also accepts `@endif`.
  *
- * @typedef {{ start: string, end: string, param: "required" | "optional" | "none" }} ConditionalSpec
+ * @typedef {{ start: string, end: string, param: "required" | "optional" | "none", ifEnd?: boolean }} ConditionalSpec
  */
 
 /** The node choices of the grammar, keyed by rule name. */
@@ -49,7 +49,7 @@ class NodeMap {
   getConditionalsUsing($, body) {
     return this.conditionalSpec.map((spec) => {
       const start = alias(spec.start, $.directive_start);
-      const end = alias(spec.end, $.directive_end);
+      const end = alias(spec.ifEnd ? choice(spec.end, "@endif") : spec.end, $.directive_end);
       if (spec.param === "none") {
         return seq(start, optional(body), end);
       }

@@ -457,3 +457,29 @@ complex custom directive
   (conditional
     (directive_start)
     (directive_end)))
+
+================================================================================
+A directive that compiles to if, closed by endif
+================================================================================
+
+@isset($a)
+<p></p>
+@else
+x
+@endif
+
+--------------------------------------------------------------------------------
+
+(document
+  (conditional
+    (directive_start)
+    (parameter)
+    (element
+      (start_tag
+        (tag_name))
+      (end_tag
+        (tag_name)))
+    (conditional_keyword
+      (directive))
+    (text)
+    (directive_end)))

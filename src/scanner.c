@@ -22,6 +22,7 @@ enum TokenType {
     CUSTOM_DIRECTIVE,
     CUSTOM_DIRECTIVE_START,
     CUSTOM_DIRECTIVE_END,
+    UNTERMINATED_COMMENT,
 };
 
 // A directive name stored as a hash, so every entry serializes to the same
@@ -219,7 +220,7 @@ static String scan_tag_name(TSLexer *lexer) {
     return tag_name;
 }
 
-static bool scan_comment(TSLexer *lexer) {
+static bool scan_comment(TSLexer *lexer, const bool *valid_symbols) {
     if (lexer->lookahead != '-') {
         return false;
     }
@@ -230,7 +231,7 @@ static bool scan_comment(TSLexer *lexer) {
     advance(lexer);
 
     unsigned dashes = 0;
-    while (lexer->lookahead) {
+    while (!lexer->eof(lexer)) {
         switch (lexer->lookahead) {
             case '-':
                 ++dashes;
@@ -246,6 +247,14 @@ static bool scan_comment(TSLexer *lexer) {
                 dashes = 0;
         }
         advance(lexer);
+    }
+
+    // Taken to the end of the file, so that no later `<!--` rescans it. The
+    // grammar then requires a `-->`, which makes it an error.
+    if (valid_symbols[UNTERMINATED_COMMENT]) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = UNTERMINATED_COMMENT;
+        return true;
     }
     return false;
 }
@@ -267,8 +276,11 @@ static bool scan_raw_text(Scanner *scanner, TSLexer *lexer) {
                 break;
             }
             advance(lexer);
-        } else {
+        } else if (delimiter_index > 0) {
+            // look at this character again, it may start the delimiter
             delimiter_index = 0;
+            lexer->mark_end(lexer);
+        } else {
             advance(lexer);
             lexer->mark_end(lexer);
         }
@@ -776,7 +788,7 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
 
             if (lexer->lookahead == '!') {
                 advance(lexer);
-                return scan_comment(lexer);
+                return scan_comment(lexer, valid_symbols);
             }
 
             if (valid_symbols[IMPLICIT_END_TAG]) {

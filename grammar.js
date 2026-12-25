@@ -9,19 +9,20 @@
 const NodeMap = require("./grammar/node-map");
 const html = require("./grammar/html");
 
+// `ifEnd` marks a directive that Laravel compiles to a plain `if`, so `@endif` closes it too.
 const CONDITIONAL_SPECS = [
   { start: "@if", end: "@endif", param: "required" },
-  { start: "@unless", end: "@endunless", param: "required" },
-  { start: "@isset", end: "@endisset", param: "required" },
-  { start: "@empty", end: "@endempty", param: "required" },
-  { start: "@auth", end: "@endauth", param: "optional" },
-  { start: "@guest", end: "@endguest", param: "optional" },
-  { start: "@production", end: "@endproduction", param: "none" },
-  { start: "@env", end: "@endenv", param: "required" },
+  { start: "@unless", end: "@endunless", param: "required", ifEnd: true },
+  { start: "@isset", end: "@endisset", param: "required", ifEnd: true },
+  { start: "@empty", end: "@endempty", param: "required", ifEnd: true },
+  { start: "@auth", end: "@endauth", param: "optional", ifEnd: true },
+  { start: "@guest", end: "@endguest", param: "optional", ifEnd: true },
+  { start: "@production", end: "@endproduction", param: "none", ifEnd: true },
+  { start: "@env", end: "@endenv", param: "required", ifEnd: true },
   { start: "@error", end: "@enderror", param: "required" },
-  { start: "@can", end: "@endcan", param: "required" },
-  { start: "@cannot", end: "@endcannot", param: "required" },
-  { start: "@canany", end: "@endcanany", param: "required" },
+  { start: "@can", end: "@endcan", param: "required", ifEnd: true },
+  { start: "@cannot", end: "@endcannot", param: "required", ifEnd: true },
+  { start: "@canany", end: "@endcanany", param: "required", ifEnd: true },
   { start: "@feature", end: "@endfeature", param: "required" },
   { start: "@hasSection", end: "@endif", param: "required" },
   { start: "@sectionMissing", end: "@endif", param: "required" },
@@ -37,7 +38,15 @@ module.exports = grammar(html, {
 
   // The tree-sitter-html externals must stay first and in the same order,
   // as src/scanner.c shares their TokenType enum
-  externals: ($, original) => [...original, $._custom_directive, $._custom_directive_start, $._custom_directive_end],
+  externals: ($, original) => [
+    ...original,
+    $._custom_directive,
+    $._custom_directive_start,
+    $._custom_directive_end,
+    $._unterminated_comment,
+  ],
+
+  extras: ($, original) => [...original, $._open_html_comment],
 
   rules: {
     // The entire grammar
@@ -78,11 +87,15 @@ module.exports = grammar(html, {
     // Ends at the first `-}}`. A `-` run followed by anything else is content.
     comment: (_) => token(seq("{{--", repeat(choice(/[^-]/, /-+[^}-]/, /-+\}[^}-]/)), /-+\}\}/)),
 
+    // An HTML comment that runs to the end of the file is an error.
+    _open_html_comment: ($) => seq($._unterminated_comment, "-->"),
+
     // !keywords
     keyword: ($) =>
       alias(
         choice(
           "@csrf",
+          "@vite",
           "@viteReactRefresh",
           "@livewireStyles",
           "@livewireScripts",
@@ -105,7 +118,10 @@ module.exports = grammar(html, {
     php_statement: ($) => choice($._escaped, $._unescaped, $._setup, $._raw, $._php),
 
     // From tree-sitter-php
-    _php: ($) => seq($.php_tag, optional(alias($.text, $.php_only)), $.php_end_tag),
+    // PHP lets a file end inside the block, without `?>`.
+    _php: ($) => seq($.php_tag, optional(alias($._php_code, $.php_only)), optional($.php_end_tag)),
+    // Everything up to `?>` or the end of the file.
+    _php_code: (_) => token(prec(1, /([^\s?]|\?+[^?>])(\s*([^\s?]|\?+[^?>]))*/)),
 
     php_tag: (_) => /<\?([pP][hH][pP]|=)?/,
     php_end_tag: (_) => "?>",
@@ -188,7 +204,13 @@ module.exports = grammar(html, {
 
     // utilised from tree-sitter-html
     _html_attribute: ($) =>
-      seq($.attribute_name, optional(seq("=", choice($.attribute_value, $.quoted_attribute_value, $.php_statement)))),
+      prec.right(
+        seq(
+          $.attribute_name,
+          // `class=>` has an empty value.
+          optional(seq("=", optional(choice($.attribute_value, $.quoted_attribute_value, $.php_statement)))),
+        ),
+      ),
 
     // ! Conditional Blade Attribute Directives
     _blade_attribute: ($) =>
@@ -639,9 +661,8 @@ module.exports = grammar(html, {
 
     // The first parameter often names a section, view or component. A leading
     // string gets a $.string_content child holding the bare name.
-    _first_parameter: ($) =>
-      prec.right(choice(seq($._quoted_name, optional(/[^()]+/)), /[^()]+/, $._nested_parenthases)),
-    _section_name_parameter: ($) => choice(seq($._quoted_name, optional(/[^,()]+/)), /[^,()]+/),
+    _first_parameter: ($) => prec.right(choice(seq($._quoted_name, optional($._code)), $._code, $._nested_parenthases)),
+    _section_name_parameter: ($) => choice(seq($._quoted_name, optional($._code_without_comma)), $._code_without_comma),
     _quoted_name: ($) =>
       choice(
         seq(token(prec(1, "'")), optional(alias($._singly_quoted_name, $.string_content)), token.immediate("'")),
@@ -651,7 +672,12 @@ module.exports = grammar(html, {
     _doubly_quoted_name: (_) => token.immediate(prec(1, /([^"\\]|\\.)+/)),
 
     // !parenthesis balancing - for functions/casts
-    parameter: ($) => choice(/[^()]+/, $._nested_parenthases),
+    parameter: ($) => choice($._code, $._nested_parenthases),
+    // PHP between parentheses. A string is taken whole, so a parenthesis in it is not one. The second token wins,
+    // by being longer, only where a quote is not closed on its line, as in a PHP comment.
+    _code: (_) => choice(token(repeat1(choice(/[^()'"]/, /'([^'\\\n]|\\.)*'/, /"([^"\\\n]|\\.)*"/))), /[^()]+/),
+    _code_without_comma: (_) =>
+      choice(token(repeat1(choice(/[^,()'"]/, /'([^'\\\n]|\\.)*'/, /"([^"\\\n]|\\.)*"/))), /[^,()]+/),
     _nested_parenthases: ($) => seq("(", repeat($.parameter), ")"),
 
     text: ($) => prec.right(repeat1($._text)),
@@ -666,6 +692,8 @@ module.exports = grammar(html, {
       // custom directive conflict resolution
       choice(
         $._escaped_directive,
+        // A `<` that cannot open a tag, as in `a < b` and `a <= b`.
+        token(prec(1, /<<?[^a-zA-Z\/!?{}@<>"']/)),
         token(prec(-1, /[a-zA-Z0-9_]@/)),
         token(prec(-1, /@[a-zA-Z\d]*[^\(-]/)),
         // orphan tags
