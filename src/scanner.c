@@ -715,15 +715,9 @@ static CustomEnd find_custom_directive_end(TSLexer *lexer, const char *base, uns
 // - inline ones registered via Blade::directive(), e.g. `@datetime($now)`,
 //   emitted as CUSTOM_DIRECTIVE
 // The only way to tell them apart is whether a matching `@end…` follows.
-static bool scan_custom_directive(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    char name[MAX_DIRECTIVE_NAME_LENGTH];
-    unsigned length = 0;
-
-    advance(lexer);
-    if (!scan_directive_name(lexer, name, &length)) {
-        return false;
-    }
-
+// The lookahead follows the name.
+static bool scan_custom_directive(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const char *name,
+                                  unsigned length) {
     if (valid_symbols[CUSTOM_DIRECTIVE_END] && closes_open_custom_directive(scanner, name, length)) {
         array_pop(&scanner->custom_directives);
         lexer->mark_end(lexer);
@@ -785,6 +779,140 @@ static bool scan_custom_directive(Scanner *scanner, TSLexer *lexer, const bool *
     return true;
 }
 
+// The elements whose end tag HTML lets a page leave out.
+static bool tag_has_optional_end(const Tag *tag) {
+    switch (tag->type) {
+        case BODY:
+        case CAPTION:
+        case COLGROUP:
+        case DD:
+        case DT:
+        case HEAD:
+        case HTML:
+        case LI:
+        case OPTGROUP:
+        case OPTION:
+        case P:
+        case RB:
+        case RP:
+        case RT:
+        case TBODY:
+        case TD:
+        case TFOOT:
+        case TH:
+        case THEAD:
+        case TR:
+            return true;
+        default:
+            return false;
+    }
+}
+
+// Whether `@name`, the lookahead following it, ends a directive block or starts its next branch. `@empty` does so in
+// `@forelse`, where it takes no parameter.
+static bool is_block_delimiter(TSLexer *lexer, const char *name, unsigned length) {
+    static const char *const DELIMITERS[] = {"append", "case", "default", "overwrite", "show", "stop"};
+    if (has_prefix(name, length, "end")) {
+        // These close PHP, not a block of markup.
+        return !name_eq(name, length, "endphp", 6) && !name_eq(name, length, "endsetup", 8);
+    }
+    if (has_prefix(name, length, "else")) {
+        return true;
+    }
+    for (unsigned i = 0; i < sizeof(DELIMITERS) / sizeof(DELIMITERS[0]); i++) {
+        if (name_eq(name, length, DELIMITERS[i], strlen(DELIMITERS[i]))) {
+            return true;
+        }
+    }
+    if (!name_eq(name, length, "empty", 5)) {
+        return false;
+    }
+    skip_blanks(lexer);
+    return lexer->lookahead != '(';
+}
+
+// How far to look for an end tag. A paragraph may hold any number of stray delimiters, and each one looks ahead.
+#define MAX_END_TAG_DISTANCE 8192
+
+// Whether the innermost element is to stay open: its end tag follows before another element of its kind starts and
+// before an element around it ends. Such an element was not opened in the block, or the name is no delimiter here, as a
+// stray `@endif` in a paragraph is text.
+static bool has_own_end_tag(TSLexer *lexer, const Scanner *scanner) {
+    const Tag *open = array_back(&scanner->tags);
+    uint32_t depth = 0;
+    for (uint32_t i = 0; !lexer->eof(lexer); i++) {
+        // Too far to tell: the element is left open, as if its end tag were there.
+        if (i == MAX_END_TAG_DISTANCE) {
+            return true;
+        }
+        if (lexer->lookahead != '<') {
+            advance(lexer);
+            continue;
+        }
+        advance(lexer);
+        bool closing = lexer->lookahead == '/';
+        if (closing) {
+            advance(lexer);
+        }
+        if (!iswalpha(lexer->lookahead)) {
+            continue;
+        }
+        Tag tag = tag_for_name(scan_tag_name(lexer));
+        bool same = tag.type == open->type;
+        bool is_void = tag_is_void(&tag);
+        bool closes_outer = false;
+        for (unsigned j = 0; closing && depth == 0 && j + 1 < scanner->tags.size; j++) {
+            closes_outer = closes_outer || tag_eq(&scanner->tags.contents[j], &tag);
+        }
+        tag_free(&tag);
+        if (same) {
+            return closing;
+        }
+        if (!closing) {
+            depth += !is_void;
+        } else if (depth > 0) {
+            depth--;
+        } else {
+            // A stray end tag keeps the element open: without it that tag would be an error.
+            return !closes_outer;
+        }
+    }
+    return false;
+}
+
+// At the `@` of a directive. An element opened in a block, whose end tag HTML lets be left out, ends where the block
+// does. The parser lexes `@if` itself, so the block's start is not seen here.
+static bool scan_at(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    bool can_end = valid_symbols[IMPLICIT_END_TAG] && !valid_symbols[START_TAG_NAME] && scanner->tags.size > 0 &&
+                   tag_has_optional_end(array_back(&scanner->tags));
+    bool can_be_custom = valid_symbols[CUSTOM_DIRECTIVE] || valid_symbols[CUSTOM_DIRECTIVE_START] ||
+                         valid_symbols[CUSTOM_DIRECTIVE_END];
+    if (!can_end && !can_be_custom) {
+        return false;
+    }
+
+    char name[MAX_DIRECTIVE_NAME_LENGTH];
+    unsigned length = 0;
+
+    // The end of an element is empty, in front of the `@`.
+    lexer->mark_end(lexer);
+    advance(lexer);
+    if (!scan_directive_name(lexer, name, &length)) {
+        return false;
+    }
+
+    if (can_end && is_block_delimiter(lexer, name, length)) {
+        if (has_own_end_tag(lexer, scanner)) {
+            return false;
+        }
+        pop_tag(scanner);
+        lexer->result_symbol = IMPLICIT_END_TAG;
+        return true;
+    }
+
+    return can_be_custom && scan_custom_directive(scanner, lexer, valid_symbols, name, length);
+}
+
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     // Both are valid only in error recovery, where PHP code must not be taken
     if (valid_symbols[PHP_CODE] && !(valid_symbols[START_TAG_NAME] && valid_symbols[RAW_TEXT])) {
@@ -842,11 +970,7 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
             break;
 
         case '@':
-            if (valid_symbols[CUSTOM_DIRECTIVE] || valid_symbols[CUSTOM_DIRECTIVE_START] ||
-                valid_symbols[CUSTOM_DIRECTIVE_END]) {
-                return scan_custom_directive(scanner, lexer, valid_symbols);
-            }
-            break;
+            return scan_at(scanner, lexer, valid_symbols);
 
         default:
             if ((valid_symbols[START_TAG_NAME] || valid_symbols[END_TAG_NAME]) && !valid_symbols[RAW_TEXT]) {

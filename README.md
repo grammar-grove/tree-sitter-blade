@@ -35,8 +35,10 @@ pins commits by SHA.
 
 - An element opened in one branch of a directive and closed in another (`@if($a) <a> @endif ... @if($a) </a> @endif`)
   is an error: only running the template pairs the tags.
-- An element left without its end tag inside a directive block (`@if($a) <p> @endif`, `<li>` in a loop) is an error:
-  the scanner does not see where a block starts, so it cannot tell that element from one that encloses the block.
+- An element whose end tag HTML lets a page leave out, as `<p>` or `<li>`, ends at `@endif`, `@else`, `@endforeach` and
+  the like when no end tag of its own follows. If neither the next element of its kind nor the end of the element
+  around it is within 8192 characters, it is taken to have one, and leaving it out is an error. Other elements need
+  their end tags inside the block.
 - A `<` directly before a letter, `{`, `@` or a quote in HTML text is read as a tag, as in tree-sitter-html.
 - `<{{ $tag }}>` and `</{{ $tag }}>` are separate nodes, not an element with children: the name is known at run time.
 - Telling a custom `Blade::if()` directive from an inline one takes a look ahead for its `@end…`, so a file with
